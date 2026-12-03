@@ -150,12 +150,12 @@ const ORDER=["lavender","bergamot","orange","frankincense","peppermint","cedarwo
    여러 개 선택(multi): 고른 항목 점수를 합쳐 이 문항 전체 비중이 한 문항 정도가 되도록 나눔
    cols: 넓은 화면에서 한 줄에 놓을 보기 수 (휴대폰은 2칸) */
 const QUESTIONS=[
-  {q:"어떤 향에 가장 마음이 끌리시나요?",cols:4,a:[
+  {q:"어떤 향에 가장 마음이 끌리시나요?",multi:2,min:1,cols:4,a:[
     ["과일 향",["orange","grapefruit","lemon"]],
     ["풀 향",["peppermint","eucalyptus","lemongrass"]],
     ["꽃 향",["jasmine","geranium","lavender"]],
     ["나무 향",["cedarwood","rosewood","frankincense"]]]},
-  {q:"요즘 나와 가까운 상태를 골라 주세요.",multi:3,min:3,cols:5,a:[
+  {q:"요즘 나와 가까운 상태를 골라 주세요.",multi:2,min:1,cols:5,a:[
     ["쉽게 예민해지고 날카로워져요",["geranium","bergamot"]],
     ["긴장이 잘 풀리지 않아요",["lavender","bergamot"]],
     ["가슴이 두근거리고 불안해요",["bergamot","frankincense"]],
@@ -170,7 +170,7 @@ const QUESTIONS=[
     ["힘들었던 장면이 자꾸 떠올라요",["frankincense","lavender"]],
     ["잠들기가 어려워요",["lavender","cedarwood"]],
     ["자다가 자주 깨요",["cedarwood","frankincense"]]]},
-  {q:"향으로 얻고 싶은 효과를 골라 주세요.",multi:3,min:3,cols:4,a:[
+  {q:"향으로 얻고 싶은 효과를 골라 주세요.",multi:3,min:1,cols:4,a:[
     ["긴장 완화",["lavender","bergamot"]],
     ["불안 완화",["bergamot","frankincense"]],
     ["마음 안정",["cedarwood","lavender"]],
@@ -227,13 +227,13 @@ const QUESTIONS=[
 const maxOf=q=>q.multi||1, minOf=q=>q.min||1;
 function ruleText(q){
   if(!q.multi) return "1개만 골라 주세요";
-  return minOf(q)===maxOf(q)?`${maxOf(q)}개를 골라 주세요`:`${minOf(q)}~${maxOf(q)}개 골라 주세요`;
+  return minOf(q)===maxOf(q)?`${maxOf(q)}개를 골라 주세요`:`최대 ${maxOf(q)}개까지 골라 주세요`;
 }
 function updateBadge(qi){
   const q=QUESTIONS[qi], n=form.querySelectorAll(`input[name=q${qi}]:checked`).length, el=document.getElementById("c"+qi);
   const done=n>=minOf(q);
   el.classList.toggle("done",done);
-  el.querySelector(".cnt").textContent=done?(q.multi&&n<maxOf(q)?`✓ ${n}개 골랐어요 (1개 더 골라도 돼요)`:`✓ ${n}개 골랐어요`):(n?`${n}개 골랐어요 · ${minOf(q)-n}개 더 골라 주세요`:"0개 골랐어요");
+  el.querySelector(".cnt").textContent=done?(q.multi&&n<maxOf(q)?`✓ ${n}개 골랐어요 (${maxOf(q)-n}개 더 골라도 돼요)`:`✓ ${n}개 골랐어요`):(n?`${n}개 골랐어요 · ${minOf(q)-n}개 더 골라 주세요`:"0개 골랐어요");
 }
 const form=document.getElementById("quiz"), go=document.getElementById("go"), hint=document.getElementById("hint"), result=document.getElementById("result");
 form.innerHTML=QUESTIONS.map((item,qi)=>{
